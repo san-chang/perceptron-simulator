@@ -1,0 +1,6 @@
+{
+  "name": "Perceptron Mark 1 Simulator (1959)",
+  "description": "A React application simulating the Perceptron Mark 1 with a 3D-like visualization of its S-units, A-units, and R-unit, demonstrating its learning process. Uses Tailwind CSS for styling.",
+  "requestFramePermissions": [],
+  "prompt": ""
+}

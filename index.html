@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perceptron Mark 1 Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-primary: #f8fafc; /* slate-50 */
+      --bg-panel: #ffffff; /* white */
+      --bg-input: #f1f5f9; /* slate-100 */
+      --bg-explorer: #e2e8f0; /* slate-200, for Three.js scene background */
+      --bg-tooltip: #1e293b; /* slate-800 for light theme tooltip background */
+
+      --text-primary: #0f172a; /* slate-900 */
+      --text-secondary: #475569; /* slate-600 */
+      --text-input: #0f172a;
+      --text-on-button: #ffffff;
+      --text-tooltip: #f1f5f9; /* slate-100 for light theme tooltip text */
+
+      --text-accent-sky: #0284c7; /* sky-600 */
+      --text-accent-purple: #7e22ce; /* purple-600 */
+      --text-accent-emerald: #059669; /* emerald-600 */
+      --text-accent-amber: #d97706; /* amber-600 */
+      --text-threshold-label: #ef4444; /* red-500 for A-Unit threshold text */
+
+
+      --border-panel: #e2e8f0; /* slate-200 */
+      --border-input: #cbd5e1; /* slate-300 */
+      --border-tooltip: #334155; /* slate-700 for light theme tooltip border */
+      --focus-ring-color: #a855f7; /* purple-500 */
+      --focus-ring-offset-color: var(--bg-panel);
+
+      --scrollbar-track: #e2e8f0;
+      --scrollbar-thumb: #cbd5e1;
+      --scrollbar-thumb-hover: #94a3b8;
+
+      --button-primary-bg: #7c3aed; /* violet-600 */
+      --button-primary-hover-bg: #6d28d9; /* violet-700 */
+      --button-primary-disabled-bg: #e5e7eb; /* gray-200 */
+      --button-primary-disabled-text: #9ca3af; /* gray-400 */
+      
+      --button-accent1-bg: #ec4899; /* pink-500, e.g. Reset Weights */
+      --button-accent1-hover-bg: #db2777; /* pink-600 */
+      --button-accent2-bg: #38bdf8; /* sky-400, e.g. Clear Grid */
+      --button-accent2-hover-bg: #0ea5e9; /* sky-500 */
+      --button-accent3-bg: #22c55e; /* green-500, e.g. Add Example */
+      --button-accent3-hover-bg: #16a34a; /* green-600 */
+      --button-accent4-bg: #14b8a6; /* teal-500, e.g. Bitmap Font */
+      --button-accent4-hover-bg: #0d9488; /* teal-600 */
+      --button-neutral-bg: #64748b; /* slate-500 */
+      --button-neutral-hover-bg: #475569; /* slate-600 */
+
+      --highlight-ring: #f59e0b; /* amber-500 */
+      --highlight-ring-offset-color: var(--bg-panel); 
+
+      /* S-Unit Specific */
+      --s-unit-active-bg: #38bdf8; /* sky-400 */
+      --s-unit-active-hover-bg: #0ea5e9; /* sky-500 */
+      --s-unit-inactive-bg: #e2e8f0; /* slate-200 */
+      --s-unit-inactive-hover-bg: #cbd5e1; /* slate-300 */
+      --s-unit-dimmed-opacity: 0.4;
+
+      /* A-Unit Knob Specific */
+      --a-unit-knob-bg: #cbd5e1; /* slate-300 */
+      --a-unit-knob-border-active: #10b981; /* emerald-500 */
+      --a-unit-knob-border-inactive: #94a3b8; /* slate-400 */
+      --a-unit-pointer-bg: #0ea5e9; /* sky-500 */
+      --a-unit-threshold-marker-color: var(--text-threshold-label); /* For the tick mark */
+      
+      /* R-Unit Specific */
+      --r-unit-active-bg: #facc15; /* yellow-400 */
+      --r-unit-active-text: #1f2937; /* gray-800 */
+      --r-unit-inactive-bg: #fb923c; /* orange-400 */
+      --r-unit-inactive-text: #1f2937; /* gray-800 */
+      --r-unit-null-bg: #d1d5db; /* gray-300 */
+      --r-unit-null-text: #374151; /* gray-700 */
+
+      /* Connection Explorer Labels */
+      --connection-explorer-label-bg: rgba(255, 255, 255, 0.75);
+      --connection-explorer-label-text: #1f2937; /* gray-800 */
+
+      /* Three.js plane base materials */
+      --three-s-inactive: 0xe2e8f0; /* slate-200 */
+      --three-a-inactive: 0xe2e8f0; /* slate-200 */
+      --three-r-null: 0xd1d5db; /* gray-300 */
+      --three-scene-bg: 0xe2e8f0; /* slate-200 */
+
+      /* Mode Toggle */
+      --mode-toggle-bg: var(--bg-input);
+      --mode-toggle-text: var(--text-secondary);
+      --mode-toggle-hover-bg: var(--bg-panel);
+      --mode-toggle-active-bg: var(--button-primary-bg);
+      --mode-toggle-active-text: var(--text-on-button);
+      --mode-toggle-border: var(--border-input);
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #0f172a; /* slate-900 */
+      --bg-panel: #1e293b; /* slate-800 */
+      --bg-input: #334155; /* slate-700 */
+      --bg-explorer: #1e293b; /* slate-800 */
+      --bg-tooltip: #f1f5f9; /* slate-100 for dark theme tooltip background */
+
+
+      --text-primary: #f1f5f9; /* slate-100 */
+      --text-secondary: #94a3b8; /* slate-400 */
+      --text-input: #f1f5f9;
+      --text-on-button: #ffffff;
+      --text-tooltip: #0f172a; /* slate-900 for dark theme tooltip text */
+
+
+      --text-accent-sky: #7dd3fc; /* sky-300 */
+      --text-accent-purple: #c084fc; /* purple-300 */
+      --text-accent-emerald: #6ee7b7; /* emerald-300 */
+      --text-accent-amber: #fcd34d; /* amber-300 */
+      --text-threshold-label: #f87171; /* red-400 for A-Unit threshold text */
+
+
+      --border-panel: #334155; /* slate-700 */
+      --border-input: #475569; /* slate-600 */
+      --border-tooltip: #e2e8f0; /* slate-200 for dark theme tooltip border */
+      --focus-ring-color: #c084fc; /* purple-400 */
+      --focus-ring-offset-color: var(--bg-panel);
+
+      --scrollbar-track: #334155;
+      --scrollbar-thumb: #475569;
+      --scrollbar-thumb-hover: #64748b;
+
+      --button-primary-bg: #8b5cf6; /* violet-500 */
+      --button-primary-hover-bg: #7c3aed; /* violet-600 */
+      --button-primary-disabled-bg: #475569; /* slate-600 */
+      --button-primary-disabled-text: #94a3b8; /* slate-400 */
+
+      --button-accent1-bg: #f43f5e; /* rose-500 */
+      --button-accent1-hover-bg: #e11d48; /* rose-600 */
+      --button-accent2-bg: #0ea5e9; /* sky-500 */
+      --button-accent2-hover-bg: #0284c7; /* sky-600 */
+      --button-accent3-bg: #22c55e; /* green-500 */
+      --button-accent3-hover-bg: #16a34a; /* green-600 */
+      --button-accent4-bg: #14b8a6; /* teal-500 */
+      --button-accent4-hover-bg: #0d9488; /* teal-600 */
+      --button-neutral-bg: #475569; /* slate-600 */
+      --button-neutral-hover-bg: #334155; /* slate-700 */
+      
+      --highlight-ring: #facc15; /* yellow-400 */
+      --highlight-ring-offset-color: var(--bg-panel);
+
+
+      /* S-Unit Specific */
+      --s-unit-active-bg: #0ea5e9; /* sky-500 */
+      --s-unit-active-hover-bg: #0284c7; /* sky-600 */
+      --s-unit-inactive-bg: #475569; /* slate-600 */
+      --s-unit-inactive-hover-bg: #64748b; /* slate-500 */
+      --s-unit-dimmed-opacity: 0.3;
+      
+      /* A-Unit Knob Specific */
+      --a-unit-knob-bg: #4b5563; /* gray-600 */
+      --a-unit-knob-border-active: #34d399; /* emerald-400 */
+      --a-unit-knob-border-inactive: #6b7280; /* gray-500 */
+      --a-unit-pointer-bg: #7dd3fc; /* sky-300 */
+      --a-unit-threshold-marker-color: var(--text-threshold-label); /* For the tick mark */
+
+      /* R-Unit Specific */
+      --r-unit-active-bg: #fde047; /* yellow-300 */
+      --r-unit-active-text: #1f2937; /* gray-800 */
+      --r-unit-inactive-bg: #fbbf24; /* amber-400 */
+      --r-unit-inactive-text: #1f2937; /* gray-800 */
+      --r-unit-null-bg: #475569; /* slate-600 */
+      --r-unit-null-text: #cbd5e1; /* slate-300 */
+
+      /* Connection Explorer Labels */
+      --connection-explorer-label-bg: rgba(30, 41, 59, 0.75); /* slate-800 with alpha */
+      --connection-explorer-label-text: #e5e7eb; /* gray-200 */
+
+      /* Three.js plane base materials */
+      --three-s-inactive: 0x475569; /* slate-600 */
+      --three-a-inactive: 0x475569; /* slate-600 */
+      --three-r-null: 0x475569; /* slate-600 */
+      --three-scene-bg: 0x1e293b; /* slate-800 */
+
+      /* Mode Toggle */
+      --mode-toggle-bg: var(--bg-input);
+      --mode-toggle-text: var(--text-secondary);
+      --mode-toggle-hover-bg: var(--bg-panel);
+      --mode-toggle-active-bg: var(--button-primary-bg);
+      --mode-toggle-active-text: var(--text-on-button);
+      --mode-toggle-border: var(--border-input);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      margin: 0;
+      overflow-x: hidden; /* Prevent horizontal scroll on body */
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    /* Custom scrollbar for better aesthetics */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+    }
+    .perspective-container {
+      perspective: 1000px;
+    }
+    .layer {
+      transform-style: preserve-3d;
+      transition: transform 0.5s ease-out;
+    }
+    .s-unit-layer {
+      transform: translateZ(-120px); /* Removed rotateX and rotateY */
+    }
+    .a-unit-layer {
+       transform: translateZ(0px); /* Reference plane */
+    }
+    .r-unit-layer {
+      transform: translateZ(120px); /* Removed rotateX and rotateY */
+    }
+
+    /* Animation for active A-Units */
+    @keyframes pulse-emerald {
+      0% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); /* Tailwind emerald-500 with alpha */
+      }
+      70% {
+        box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+      }
+    }
+    .a-unit-active-pulse {
+      animation: pulse-emerald 1.5s infinite;
+    }
+    .text-xxs {
+      font-size: 0.65rem; /* Extra small text for tight spaces */
+      line-height: 0.85rem;
+    }
+    .connection-explorer-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      padding: 2px 4px;
+      border-radius: 3px;
+      pointer-events: none; /* Allow clicks to pass through labels to controls */
+      color: var(--connection-explorer-label-text);
+      background-color: var(--connection-explorer-label-bg);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    
+    /* Theme Toggle Button Styles */
+    .theme-toggle-button {
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem; /* rounded-md */
+      font-weight: 500; /* font-medium */
+      transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+      border: 1px solid var(--border-input);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+    }
+    .theme-toggle-button:hover {
+      background-color: var(--bg-panel);
+    }
+
+    /* Mode Toggle Button Styles */
+    .mode-toggle-button {
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem; /* rounded-md */
+      font-weight: 500; /* font-medium */
+      transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+      border: 1px solid var(--mode-toggle-border);
+      background-color: var(--mode-toggle-bg);
+      color: var(--mode-toggle-text);
+      cursor: pointer;
+    }
+    .mode-toggle-button:hover {
+      background-color: var(--mode-toggle-hover-bg);
+    }
+    .mode-toggle-button.active {
+      background-color: var(--mode-toggle-active-bg);
+      color: var(--mode-toggle-active-text);
+      border-color: var(--mode-toggle-active-bg);
+    }
+
+    /* Custom Tooltip Styles */
+    .custom-tooltip {
+      position: fixed;
+      padding: 0.5rem 0.75rem; /* py-2 px-3 */
+      background-color: var(--bg-tooltip);
+      color: var(--text-tooltip);
+      border: 1px solid var(--border-tooltip);
+      border-radius: 0.375rem; /* rounded-md */
+      font-size: 0.75rem; /* text-xs */
+      line-height: 1rem; /* leading-4 */
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-lg */
+      z-index: 50; /* Ensure it's above other content */
+      pointer-events: none; /* Prevent tooltip from interfering with mouse events */
+      white-space: pre-wrap; /* Allow newlines in tooltip content */
+      transition: opacity 0.1s ease-in-out; /* Fast fade */
+      max-width: 250px;
+    }
+
+  </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.1.0",
+    "react/": "https://esm.sh/react@^19.1.0/",
+    "react-dom/": "https://esm.sh/react-dom@^19.1.0/",
+    "three": "https://esm.sh/three@0.167.0",
+    "three/": "https://esm.sh/three@0.167.0/"
+  }
+}
+</script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html><link rel="stylesheet" href="index.css">
+<script src="index.tsx" type="module"></script>
