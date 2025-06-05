@@ -34,8 +34,8 @@ const WeChatQRCode: React.FC = () => {
         )}
       </div>
       <p className="text-xs text-[var(--text-secondary)] mt-3">
-        Feel boring to learn new techs?<br />
-        Come to my wechat and read the story behind (Chinese Only).
+        Feeling bored learning new tech?<br />
+        Follow my WeChat Official Account to read the stories behind them (Chinese Only).
       </p>
     </div>
   );
