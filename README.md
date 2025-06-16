@@ -1,5 +1,7 @@
 # Perceptron Mark 1 Simulator (1959)
 
+![Screen Shot](docs/assets/screenshots/2025-05-28_13-59-36_screenshot.png)
+
 This project is an interactive simulator for the Perceptron Mark 1, a pioneering machine in the field of artificial intelligence, developed by Frank Rosenblatt in 1959. This simulator aims to provide a visual and educational experience of how the Perceptron learns and classifies patterns.
 
 ## Features
