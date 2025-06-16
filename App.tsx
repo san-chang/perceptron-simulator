@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useCallback } from 'react';
 import type { SUnitCoord, AUnitSConnections, TrainingExample, PerceptronState, ExplorerTarget, AppMode } from './types';
 import {
@@ -34,7 +33,7 @@ function generateAUnitSConnections(
     connections.push([{ row: 0, col: 0 }]); // A0 connects to S(0,0)
     connections.push([{ row: 0, col: 1 }]); // A1 connects to S(0,1)
     for (let i = 2; i < numAUnitsToGenerate; i++) {
-       connections.push([{row: 0, col: 0}]); 
+       connections.push([{row: 0, col: 0}]);
     }
     return connections;
   }
@@ -84,7 +83,7 @@ const App: React.FC = () => {
   const getEffectiveSUnitGridCols = useCallback((mode: AppMode): number => {
     return mode === 'xorProblem' ? XOR_S_UNIT_GRID_COLS : DEFAULT_S_UNIT_GRID_COLS;
   }, []);
-  
+
   const getEffectiveNumAUnits = useCallback((mode: AppMode): number => {
     return mode === 'xorProblem' ? XOR_NUM_A_UNITS : DEFAULT_NUM_A_UNITS;
   }, []);
@@ -289,8 +288,8 @@ const App: React.FC = () => {
 
   const handleResetWeights = useCallback(() => {
     const numAUnits = perceptron.aUnitOutputs.length;
-    setPerceptron(p => ({ 
-        ...p, 
+    setPerceptron(p => ({
+        ...p,
         weightsAR: generateInitialWeightsAR(getEffectiveNumRUnits(appMode), numAUnits),
         rUnitThreshold: R_UNIT_THRESHOLD // Reset threshold too
     }));
@@ -412,7 +411,7 @@ const App: React.FC = () => {
     };
     setTrainingExamples(prev => [...prev, newExample]);
   };
-  
+
   const handleLoadXORExamples = () => {
     if (appMode !== 'xorProblem') return;
     // S-Unit grid for XOR is 1x2 (XOR_S_UNIT_GRID_ROWS x XOR_S_UNIT_GRID_COLS)
@@ -472,10 +471,10 @@ const App: React.FC = () => {
   };
 
   const handleLoadBitmapCharacter = (originalPattern: boolean[][], charName: string) => {
-    if (appMode !== 'multiClass') return; 
+    if (appMode !== 'multiClass') return;
 
-    const sUnitGridRows = getEffectiveSUnitGridRows(appMode); 
-    const sUnitGridCols = getEffectiveSUnitGridCols(appMode); 
+    const sUnitGridRows = getEffectiveSUnitGridRows(appMode);
+    const sUnitGridCols = getEffectiveSUnitGridCols(appMode);
     const originalHeight = originalPattern.length;
     const originalWidth = originalPattern[0]?.length || 0;
 
@@ -524,7 +523,7 @@ const App: React.FC = () => {
   } else if (appMode === 'xorProblem') {
     appSubtitle = `Demonstrating the XOR Problem (${XOR_S_UNIT_GRID_ROWS}x${XOR_S_UNIT_GRID_COLS} Input, 1 Output)`;
   }
-  
+
   const connectionsPerAUnitForDisplay = (appMode === 'xorProblem')
     ? XOR_CONNECTIONS_PER_A_UNIT
     : perceptron.aUnitSConnections[0]?.length ?? DEFAULT_CONNECTIONS_PER_A_UNIT;
@@ -736,7 +735,11 @@ const App: React.FC = () => {
       </div>
 
       <footer className="text-center mt-12 py-4 border-t border-[var(--border-input)]">
-        <p className="text-sm text-[var(--text-secondary)]">Perceptron Simulator - Inspired by Frank Rosenblatt (1958-1959) & Minsky/Papert (1969)</p>
+        <p className="text-sm text-[var(--text-secondary)]">
+          Perceptron Simulator - Inspired by Frank Rosenblatt (1958-1959) & Minsky/Papert (1969)
+          <br />
+          <a href="https://github.com/idears-org/perceptron-simulator" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        </p>
       </footer>
     </div>
   );
